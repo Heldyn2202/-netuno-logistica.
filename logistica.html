@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netuno - Panel Logístico Corporativo</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Librería para PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- SweetAlert2 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            --primary: #0284c7;
+            --primary-dark: #0369a1;
+            --primary-light: #e0f2fe;
+            --dark-bg: #0b192c;
+            --dark-card: #1e3e62;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --bg-body: #f1f5f9;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --radius-lg: 16px;
+            --radius-md: 10px;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.04);
+            --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 20px 30px -10px rgba(15, 23, 42, 0.15);
+        }
+
+        * { 
+            box-sizing: border-box; 
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
+            margin: 0;
+            padding: 0;
+        }
+
+        body { 
+            background: var(--bg-body); 
+            color: var(--text-main);
+            padding: 24px 16px; 
+            min-height: 100vh;
+        }
+
+        .container { 
+            max-width: 1440px; 
+            margin: 0 auto; 
+            background: var(--card-bg); 
+            padding: 32px; 
+            border-radius: 24px; 
+            box-shadow: var(--shadow-md); 
+            border: 1px solid var(--border-color);
+        }
+        
+        /* Corporate Header Bar */
+        .header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            flex-wrap: wrap; 
+            gap: 20px;
+            background: linear-gradient(135deg, #0b192c 0%, #1e3a8a 50%, #0369a1 100%);
+            padding: 24px 30px; 
+            border-radius: var(--radius-lg);
+            color: white;
+            box-shadow: 0 12px 24px -6px rgba(11, 25, 44, 0.25);
+            margin-bottom: 28px;
+        }
+
+        .brand-container {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .brand-logo-wrapper {
+            background: white;
+            padding: 8px 14px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease;
+        }
+
+        .brand-logo-wrapper:hover {
+            transform: scale(1.03);
+        }
+
+        .brand-logo {
+            height: 48px;
+            width: auto;
+            object-fit: contain;
+            display: block;
+        }
+
+        .brand-info h1 { 
+            font-size: 1.6rem; 
+            font-weight: 800; 
+            color: #ffffff; 
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-badge {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .brand-info p {
+            font-size: 0.875rem;
+            color: #93c5fd;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .header-actions { 
+            display: flex; 
+            gap: 12px; 
+            flex-wrap: wrap; 
+        }
+        
+        /* Botones Profesionales */
+        .btn { 
+            padding: 11px 20px; 
+            border: none; 
+            border-radius: var(--radius-md); 
+            cursor: pointer; 
+            font-weight: 700; 
+            font-size: 0.875rem; 
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); 
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+            user-select: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.12);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-primary { background: #0284c7; color: white; }
+        .btn-primary:hover { background: #0369a1; }
+        
+        .btn-success { 
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%); 
+            color: white; 
+        }
+        .btn-success:hover { 
+            background: linear-gradient(135deg, #059669 0%, #047857 100%); 
+        }
+        
+        .btn-danger { background: #ef4444; color: white; }
+        .btn-danger:hover { background: #dc2626; }
+        
+        .btn-warning { background: #f59e0b; color: white; }
+        .btn-warning:hover { background: #d97706; }
+        
+        .btn-pdf { 
+            background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%); 
+            color: white; 
+        }
+        .btn-pdf:hover { background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%); }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.25);
+            backdrop-filter: blur(4px);
+        }
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.25);
+        }
+
+        .btn-sm { 
+            padding: 6px 12px; 
+            font-size: 0.75rem; 
+            border-radius: 8px;
+        }
+
+        /* Resumen / Stats Cards */
+        .grid-resumen { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); 
+            gap: 18px; 
+            margin-bottom: 28px; 
+        }
+
+        .card-resumen { 
+            background: #ffffff; 
+            padding: 20px; 
+            border-radius: var(--radius-lg); 
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .card-resumen:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 20px -5px rgba(15, 23, 42, 0.08);
+            border-color: #cbd5e1;
+        }
+
+        .card-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .icon-vuelo { background: #e0f2fe; color: #0284c7; }
+        .icon-hospedaje { background: #fef3c7; color: #d97706; }
+        .icon-traslado { background: #e0e7ff; color: #4f46e5; }
+        .icon-personas { background: #dcfce7; color: #16a34a; }
+        .icon-total { background: #f1f5f9; color: #475569; }
+
+        .card-content h3 { 
+            margin: 0; 
+            color: var(--text-muted); 
+            font-size: 0.8125rem; 
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .card-content span { 
+            font-size: 1.75rem; 
+            font-weight: 800; 
+            color: var(--text-main); 
+            display: block; 
+            line-height: 1.2;
+            margin-top: 4px;
+        }
+        
+        /* Filtros */
+        .filtros { 
+            display: flex; 
+            gap: 16px; 
+            flex-wrap: wrap; 
+            margin-bottom: 28px; 
+            background: #f8fafc; 
+            padding: 20px; 
+            border-radius: var(--radius-lg); 
+            border: 1px solid var(--border-color);
+            align-items: flex-end; 
+        }
+
+        .filtro-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filtros label { 
+            font-weight: 700; 
+            font-size: 0.75rem; 
+            color: #475569; 
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .filtros input, .filtros select { 
+            padding: 10px 14px; 
+            border: 1px solid #cbd5e1; 
+            border-radius: var(--radius-md); 
+            font-size: 0.875rem;
+            background: white;
+            color: var(--text-main);
+            font-weight: 500;
+            transition: all 0.2s;
+            outline: none;
+            width: 100%;
+        }
+
+        .filtros input:focus, .filtros select:focus {
+            border-color: #0284c7;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+        }
+        
+        /* Tabla */
+        .tabla-container { 
+            overflow-x: auto; 
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            background: white;
+        }
+
+        table { 
+            width: 100%; 
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 0.875rem; 
+        }
+
+        th { 
+            background: #0f172a; 
+            color: #f8fafc; 
+            padding: 14px 18px; 
+            text-align: left; 
+            font-weight: 700;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            position: sticky; 
+            top: 0; 
+            z-index: 10; 
+        }
+
+        th:first-child { border-top-left-radius: 14px; }
+        th:last-child { border-top-right-radius: 14px; }
+
+        td { 
+            padding: 14px 18px; 
+            border-bottom: 1px solid #f1f5f9; 
+            vertical-align: middle; 
+            color: #334155;
+            font-weight: 500;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr.clickable { cursor: pointer; transition: background-color 0.2s ease; }
+        tr.clickable:hover { background-color: #f8fafc; }
+        
+        /* Status Badges & Tags */
+        .tag { 
+            padding: 6px 12px; 
+            border-radius: 20px; 
+            font-size: 0.75rem; 
+            font-weight: 700; 
+            display: inline-flex; 
+            align-items: center;
+            gap: 6px;
+            letter-spacing: 0.02em;
+        }
+
+        .tag-vuelo { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+        .tag-hospedaje { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+        .tag-traslado { background: #e0e7ff; color: #4338ca; border: 1px solid #c7d2fe; }
+
+        .badge-estado {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .estado-listo { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+        .estado-pendiente { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+        .estado-solicitado { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+        .estado-solicitando { background: #ffedd5; color: #c2410c; border: 1px solid #fed7aa; }
+
+        .estado-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .estado-listo .estado-dot { background: #16a34a; }
+        .estado-pendiente .estado-dot { background: #d97706; }
+        .estado-solicitado .estado-dot { background: #0284c7; }
+        .estado-solicitando .estado-dot { background: #ea580c; }
+        
+        /* Modal Backdrop Blur */
+        .modal { 
+            display: none; 
+            position: fixed; 
+            z-index: 1000; 
+            left: 0; 
+            top: 0; 
+            width: 100%; 
+            height: 100%; 
+            background-color: rgba(15, 23, 42, 0.65); 
+            backdrop-filter: blur(6px);
+            overflow-y: auto; 
+            padding: 20px;
+        }
+
+        .modal-content { 
+            background-color: white; 
+            margin: 40px auto; 
+            padding: 36px; 
+            border-radius: 24px; 
+            width: 100%; 
+            max-width: 650px; 
+            position: relative; 
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border: 1px solid var(--border-color);
+            animation: modalSlide 0.3s ease-out;
+        }
+
+        @keyframes modalSlide {
+            from { opacity: 0; transform: translateY(-20px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal-close { 
+            position: absolute; 
+            right: 24px; 
+            top: 24px; 
+            font-size: 24px; 
+            cursor: pointer; 
+            color: #94a3b8; 
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover { 
+            color: var(--text-main); 
+            background: #f1f5f9;
+        }
+
+        .modal h2 { 
+            margin-top: 0; 
+            color: #0f172a; 
+            font-size: 1.35rem;
+            font-weight: 800;
+            padding-bottom: 14px; 
+            border-bottom: 2px solid #f1f5f9;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group { margin-bottom: 18px; }
+        
+        .form-group label { 
+            display: block; 
+            font-weight: 700; 
+            margin-bottom: 6px; 
+            color: #334155; 
+            font-size: 0.8125rem; 
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .form-group input, .form-group select, .form-group textarea { 
+            width: 100%; 
+            padding: 11px 14px; 
+            border: 1px solid #cbd5e1; 
+            border-radius: var(--radius-md); 
+            font-size: 0.875rem; 
+            color: var(--text-main);
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: #0284c7;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+        }
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .form-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 28px; }
+        
+        /* PDF Preview */
+        .pdf-preview { 
+            display: none; 
+            position: fixed; 
+            z-index: 2000; 
+            left: 0; 
+            top: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: rgba(15, 23, 42, 0.75); 
+            backdrop-filter: blur(8px);
+            overflow-y: auto; 
+            padding: 20px;
+        }
+
+        .pdf-content { 
+            background: white; 
+            margin: 30px auto; 
+            padding: 44px; 
+            max-width: 940px; 
+            border-radius: 24px; 
+            position: relative; 
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+        }
+
+        .pdf-header-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 3px solid #0284c7;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .pdf-header-banner img {
+            height: 48px;
+            width: auto;
+        }
+
+        .pdf-header-title {
+            text-align: right;
+        }
+
+        .pdf-header-title h2 {
+            font-size: 1.4rem;
+            color: #0b192c;
+            font-weight: 800;
+            margin: 0;
+        }
+
+        .pdf-header-title p {
+            font-size: 0.8125rem;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .pdf-close { 
+            position: absolute; 
+            right: 24px; 
+            top: 20px; 
+            font-size: 28px; 
+            cursor: pointer; 
+            color: #ef4444; 
+            transition: transform 0.2s;
+        }
+
+        .pdf-close:hover { transform: scale(1.1); }
+
+        .pdf-persona { margin-bottom: 32px; border-bottom: 1px solid #e2e8f0; padding-bottom: 24px; }
+        .pdf-persona h2 { color: #0b192c; font-size: 1.25rem; margin-bottom: 12px; }
+        .pdf-section { margin: 18px 0; }
+        .pdf-section h3 { background: #f1f5f9; padding: 10px 14px; border-radius: 8px; font-size: 0.9375rem; color: #1e293b; margin-bottom: 10px; }
+        
+        .pdf-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.8125rem; }
+        .pdf-table th { background: #0f172a; color: white; padding: 10px; text-align: left; }
+        .pdf-table td { padding: 10px; border: 1px solid #e2e8f0; }
+        
+        .pdf-actions { text-align: center; margin-top: 24px; display: flex; justify-content: center; gap: 12px; }
+        
+        @media (max-width: 768px) { 
+            .header { flex-direction: column; align-items: stretch; text-align: center; }
+            .brand-container { flex-direction: column; text-align: center; }
+            .header-actions { justify-content: center; }
+            .filtros { flex-direction: column; } 
+            .filtro-item { width: 100%; } 
+            .form-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="container" id="app">
+    <!-- HEADER CORPORATIVO CON LOGO NETUNO -->
+    <div class="header">
+        <div class="brand-container">
+            <div class="brand-logo-wrapper">
+                <img src="netuno.jfif" alt="Logo Netuno" class="brand-logo">
+            </div>
+            <div class="brand-info">
+                <h1>
+                    NETUNO
+                    <span class="brand-badge">SISTEMA LOGÍSTICO</span>
+                </h1>
+                <p>📋 Panel de Control & Gestión de Logística - Priscila</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-success" onclick="abrirModalNuevo()">➕ Agregar Nuevo</button>
+            <button class="btn btn-pdf" onclick="exportarPDFTodasPersonas()">📄 PDF Personas</button>
+            <button class="btn btn-secondary" onclick="exportarCSV()">📊 Exportar CSV</button>
+        </div>
+    </div>
+
+    <!-- RESÚMENES / METRICAS -->
+    <div class="grid-resumen">
+        <div class="card-resumen">
+            <div class="card-icon icon-vuelo">✈️</div>
+            <div class="card-content">
+                <h3>Vuelos</h3>
+                <span id="totalVuelos">0</span>
+            </div>
+        </div>
+        <div class="card-resumen">
+            <div class="card-icon icon-hospedaje">🏨</div>
+            <div class="card-content">
+                <h3>Hospedajes</h3>
+                <span id="totalHospedajes">0</span>
+            </div>
+        </div>
+        <div class="card-resumen">
+            <div class="card-icon icon-traslado">🚐</div>
+            <div class="card-content">
+                <h3>Traslados</h3>
+                <span id="totalTraslados">0</span>
+            </div>
+        </div>
+        <div class="card-resumen">
+            <div class="card-icon icon-personas">👥</div>
+            <div class="card-content">
+                <h3>Personas</h3>
+                <span id="totalPersonas">0</span>
+            </div>
+        </div>
+        <div class="card-resumen">
+            <div class="card-icon icon-total">📦</div>
+            <div class="card-content">
+                <h3>Total Items</h3>
+                <span id="totalItems">0</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- BARRA DE FILTROS -->
+    <div class="filtros">
+        <div class="filtro-item">
+            <label>🔍 Buscar por Persona</label>
+            <input type="text" id="filtroNombre" placeholder="Ej: Ana Reinoza" oninput="renderizarTabla()">
+        </div>
+        <div class="filtro-item">
+            <label>🏷️ Tipo de Ítem</label>
+            <select id="filtroTipo" onchange="renderizarTabla()">
+                <option value="todos">Todos los Tipos</option>
+                <option value="vuelo">✈️ Vuelos</option>
+                <option value="hospedaje">🏨 Hospedajes</option>
+                <option value="traslado">🚐 Traslados</option>
+            </select>
+        </div>
+        <div class="filtro-item">
+            <label>📍 Ciudad</label>
+            <select id="filtroCiudad" onchange="renderizarTabla()">
+                <option value="todas">Todas las Ciudades</option>
+                <option value="Caracas">Caracas</option>
+                <option value="Coro">Coro</option>
+                <option value="Valencia">Valencia</option>
+                <option value="Punto Fijo">Punto Fijo</option>
+                <option value="Maracaibo">Maracaibo</option>
+                <option value="El Vigía">El Vigía</option>
+                <option value="Santo Domingo">Santo Domingo</option>
+            </select>
+        </div>
+        <button class="btn btn-primary" onclick="renderizarTabla()">🔄 Actualizar</button>
+    </div>
+
+    <!-- TABLA DE DATOS -->
+    <div class="tabla-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Tipo</th>
+                    <th>Persona(s)</th>
+                    <th>Fecha</th>
+                    <th>Ruta / Ubicación</th>
+                    <th>Detalle</th>
+                    <th>Estado</th>
+                    <th style="width:110px; text-align:center;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="cuerpoTabla">
+                <tr><td colspan="7" style="text-align:center; padding:35px; color:#64748b;">Cargando datos del sistema...</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <p style="color: #64748b; font-size: 0.8125rem; margin-top: 14px; font-weight: 500;">💡 Tip: Haz clic sobre cualquier fila para ver o editar la información. Todos los datos se respaldan automáticamente.</p>
+</div>
+
+<!-- MODAL PARA EDITAR / CREAR -->
+<div id="modalForm" class="modal">
+    <div class="modal-content">
+        <span class="modal-close" onclick="cerrarModal()">&times;</span>
+        <h2 id="modalTitulo">📝 Agregar Nuevo Registro</h2>
+        <form id="formRegistro" onsubmit="guardarRegistro(event)">
+            <input type="hidden" id="editId" value="">
+            <input type="hidden" id="editTipo" value="">
+            
+            <div class="form-group">
+                <label>Tipo de Ítem *</label>
+                <select id="formTipo" required onchange="cambiarTipoForm()">
+                    <option value="vuelo">✈️ Vuelo</option>
+                    <option value="hospedaje">🏨 Hospedaje</option>
+                    <option value="traslado">🚐 Traslado</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Persona(s) * (Separar con comas si son varias)</label>
+                <input type="text" id="formPersonas" placeholder="Ej: Ana Reinoza, Daniela García" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Fecha *</label>
+                    <input type="date" id="formFecha" required>
+                </div>
+                <div class="form-group">
+                    <label>Ciudad *</label>
+                    <input type="text" id="formCiudad" placeholder="Ej: Valencia" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Ruta / Ubicación *</label>
+                <input type="text" id="formRuta" placeholder="Ej: Caracas → Coro" required>
+            </div>
+
+            <div class="form-group">
+                <label>Detalle / Observaciones</label>
+                <textarea id="formDetalle" rows="2" placeholder="Información adicional del servicio..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Estado del Servicio *</label>
+                <select id="formEstado" required>
+                    <option value="LISTO">✅ LISTO</option>
+                    <option value="Pendiente">⏳ Pendiente</option>
+                    <option value="Solicitado">📨 Solicitado</option>
+                    <option value="Solicitando Reserva">🔄 Solicitando Reserva</option>
+                </select>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-danger" onclick="cerrarModal()">Cancelar</button>
+                <button type="submit" class="btn btn-success">💾 Guardar Registro</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL PARA REPORTE PDF -->
+<div id="pdfPreview" class="pdf-preview">
+    <div class="pdf-content" id="pdfContent">
+        <span class="pdf-close" onclick="cerrarPDF()">&times;</span>
+        <div id="pdfRenderArea">
+            <!-- Renderizado del PDF -->
+        </div>
+        <div class="pdf-actions">
+            <button class="btn btn-pdf" onclick="generarPDF()">📄 Descargar Documento PDF</button>
+            <button class="btn btn-danger" onclick="cerrarPDF()">Cerrar Vista Previa</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // 1. BASE DE DATOS CON PERSISTENCIA (localStorage)
+    // ============================================================
+    let db = cargarDB();
+
+    function cargarDB() {
+        const guardado = localStorage.getItem('dbLogisticaPriscila');
+        if (guardado) {
+            try {
+                return JSON.parse(guardado);
+            } catch(e) {
+                console.error('Error cargando DB', e);
+            }
+        }
+        // Datos iniciales por defecto
+        return {
+            personas: [
+                { id: 1, nombre: "Ana Reinoza" },
+                { id: 2, nombre: "Daniela García" },
+                { id: 3, nombre: "Yasmin Molina" },
+                { id: 4, nombre: "Adán Fuenmayor" }
+            ],
+            vuelos: [
+                { id: 1, personaIds: [1], fecha: "2026-07-26", ruta: "El Vigía → Maracay", detalle: "IDA", estado: "LISTO" },
+                { id: 2, personaIds: [2], fecha: "2026-07-26", ruta: "Santo Domingo → Valencia", detalle: "IDA", estado: "LISTO" },
+                { id: 3, personaIds: [2], fecha: "2026-08-05", ruta: "Valencia → Santo Domingo", detalle: "REGRESO", estado: "LISTO" },
+                { id: 4, personaIds: [1], fecha: "2026-08-05", ruta: "Maracay → El Vigía", detalle: "REGRESO", estado: "LISTO" }
+            ],
+            hospedajes: [
+                { id: 1, personaIds: [1, 2], ciudad: "Valencia", fechaIn: "2026-07-26", fechaOut: "2026-07-27", hotel: "MOLINA", estado: "Solicitado" },
+                { id: 2, personaIds: [1, 2], ciudad: "Coro", fechaIn: "2026-07-27", fechaOut: "2026-08-04", hotel: "MOLINA", estado: "Solicitado" },
+                { id: 3, personaIds: [3], ciudad: "Punto Fijo", fechaIn: "2026-07-27", fechaOut: "2026-07-30", hotel: "LIDO", estado: "Solicitando Reserva" },
+                { id: 4, personaIds: [3], ciudad: "Coro", fechaIn: "2026-07-30", fechaOut: "2026-07-31", hotel: "MOLINA", estado: "Solicitado" },
+                { id: 5, personaIds: [4], ciudad: "Punto Fijo", fechaIn: "2026-07-27", fechaOut: "2026-08-05", hotel: "LIDO", estado: "Solicitando Reserva" },
+                { id: 6, personaIds: [1, 2], ciudad: "Valencia", fechaIn: "2026-08-04", fechaOut: "2026-08-05", hotel: "MOLINA", estado: "Solicitado" }
+            ],
+            traslados: [
+                { id: 1, personaIds: [3, 1, 2], fecha: "2026-07-27", ruta: "Caracas → Coro (vía Valencia)", detalle: "Bus a Yasmin, recoge a Ana y Daniela", estado: "Pendiente" },
+                { id: 2, personaIds: [4], fecha: "2026-07-27", ruta: "Maracaibo → Coro", detalle: "Adán", estado: "Pendiente" },
+                { id: 3, personaIds: [4, 3], fecha: "2026-07-27", ruta: "Coro → Punto Fijo", detalle: "Adán y Yasmin", estado: "Pendiente" },
+                { id: 4, personaIds: [3], fecha: "2026-07-31", ruta: "Coro → Caracas", detalle: "Yasmin", estado: "Pendiente" },
+                { id: 5, personaIds: [1, 2], fecha: "2026-08-04", ruta: "Coro → Valencia", detalle: "Ana y Daniela", estado: "Pendiente" },
+                { id: 6, personaIds: [1, 2], fecha: "2026-08-05", ruta: "Valencia Hotel → Aeropuerto Valencia", detalle: "Ana y Daniela", estado: "Pendiente" },
+                { id: 7, personaIds: [4], fecha: "2026-08-05", ruta: "Punto Fijo → Maracaibo", detalle: "Adán", estado: "Pendiente" }
+            ]
+        };
+    }
+
+    function guardarDB() {
+        localStorage.setItem('dbLogisticaPriscila', JSON.stringify(db));
+    }
+
+    // ============================================================
+    // 2. FUNCIONES DE AYUDA
+    // ============================================================
+    function getNombrePersona(id) {
+        const p = db.personas.find(p => p.id === id);
+        return p ? p.nombre : "Desconocido";
+    }
+
+    function getNombresPorIds(ids) {
+        if (!ids || ids.length === 0) return "Sin asignar";
+        return ids.map(id => getNombrePersona(id)).join(", ");
+    }
+
+    function getPersonaIdPorNombre(nombre) {
+        const p = db.personas.find(p => p.nombre.trim().toLowerCase() === nombre.trim().toLowerCase());
+        if (p) return p.id;
+        const newId = db.personas.length > 0 ? Math.max(...db.personas.map(p => p.id)) + 1 : 1;
+        const nueva = { id: newId, nombre: nombre.trim() };
+        db.personas.push(nueva);
+        guardarDB();
+        return newId;
+    }
+
+    function getIdsDesdeNombres(nombresStr) {
+        if (!nombresStr || nombresStr.trim() === '') return [];
+        const nombres = nombresStr.split(',').map(n => n.trim()).filter(n => n !== '');
+        return nombres.map(n => getPersonaIdPorNombre(n));
+    }
+
+    function generarId(coleccion) {
+        if (coleccion.length === 0) return 1;
+        return Math.max(...coleccion.map(item => item.id)) + 1;
+    }
+
+    function getTipoIcon(tipo) {
+        if (tipo === 'vuelo') return '✈️';
+        if (tipo === 'hospedaje') return '🏨';
+        return '🚐';
+    }
+
+    function getTagTipo(tipo) {
+        if (tipo === 'vuelo') return 'tag-vuelo';
+        if (tipo === 'hospedaje') return 'tag-hospedaje';
+        return 'tag-traslado';
+    }
+
+    function getEstadoClass(estado) {
+        const e = estado ? estado.toLowerCase() : '';
+        if (e.includes('listo') || e === 'listo') return 'estado-listo';
+        if (e.includes('pendiente')) return 'estado-pendiente';
+        if (e.includes('solicitando')) return 'estado-solicitando';
+        return 'estado-solicitado';
+    }
+
+    function getCiudadFromItem(item, tipo) {
+        if (tipo === 'hospedaje') return item.ciudad || '';
+        if (tipo === 'vuelo' || tipo === 'traslado') {
+            const partes = item.ruta ? item.ruta.split('→') : [];
+            return partes.length > 1 ? partes[1].trim() : partes[0]?.trim() || '';
+        }
+        return '';
+    }
+
+    // ============================================================
+    // 3. RENDERIZADO PRINCIPAL DE TABLA
+    // ============================================================
+    function renderizarTabla() {
+        const filtroNombre = document.getElementById('filtroNombre').value.toLowerCase().trim();
+        const filtroTipo = document.getElementById('filtroTipo').value;
+        const filtroCiudad = document.getElementById('filtroCiudad').value;
+
+        let items = [];
+
+        // Vuelos
+        db.vuelos.forEach(v => {
+            const nombres = getNombresPorIds(v.personaIds);
+            const ciudad = getCiudadFromItem(v, 'vuelo');
+            items.push({
+                id: v.id,
+                tipo: 'vuelo',
+                tipoLabel: 'Vuelo',
+                personas: nombres,
+                personaIds: v.personaIds,
+                fecha: v.fecha,
+                ruta: v.ruta,
+                detalle: v.detalle || '',
+                estado: v.estado,
+                ciudad: ciudad,
+                raw: v,
+                displayFecha: v.fecha
+            });
+        });
+
+        // Hospedajes
+        db.hospedajes.forEach(h => {
+            const nombres = getNombresPorIds(h.personaIds);
+            const ruta = `${h.ciudad} (${h.fechaIn} → ${h.fechaOut})`;
+            items.push({
+                id: h.id,
+                tipo: 'hospedaje',
+                tipoLabel: 'Hospedaje',
+                personas: nombres,
+                personaIds: h.personaIds,
+                fecha: h.fechaIn,
+                ruta: ruta,
+                detalle: `Hotel: ${h.hotel || 'N/E'}`,
+                estado: h.estado,
+                ciudad: h.ciudad || '',
+                raw: h,
+                displayFecha: h.fechaIn
+            });
+        });
+
+        // Traslados
+        db.traslados.forEach(t => {
+            const nombres = getNombresPorIds(t.personaIds);
+            const ciudad = getCiudadFromItem(t, 'traslado');
+            items.push({
+                id: t.id,
+                tipo: 'traslado',
+                tipoLabel: 'Traslado',
+                personas: nombres,
+                personaIds: t.personaIds,
+                fecha: t.fecha,
+                ruta: t.ruta,
+                detalle: t.detalle || '',
+                estado: t.estado,
+                ciudad: ciudad,
+                raw: t,
+                displayFecha: t.fecha
+            });
+        });
+
+        // Aplicar filtros
+        let filtrados = items;
+        if (filtroNombre !== '') {
+            filtrados = filtrados.filter(item => item.personas.toLowerCase().includes(filtroNombre));
+        }
+        if (filtroTipo !== 'todos') {
+            filtrados = filtrados.filter(item => item.tipo === filtroTipo);
+        }
+        if (filtroCiudad !== 'todas') {
+            filtrados = filtrados.filter(item => item.ciudad.toLowerCase().includes(filtroCiudad.toLowerCase()));
+        }
+
+        // Ordenar por fecha
+        filtrados.sort((a, b) => (a.fecha || '').localeCompare(b.fecha || ''));
+
+        // Actualizar contadores
+        document.getElementById('totalVuelos').textContent = db.vuelos.length;
+        document.getElementById('totalHospedajes').textContent = db.hospedajes.length;
+        document.getElementById('totalTraslados').textContent = db.traslados.length;
+        document.getElementById('totalPersonas').textContent = db.personas.length;
+        document.getElementById('totalItems').textContent = items.length;
+
+        // Renderizar tabla
+        const tbody = document.getElementById('cuerpoTabla');
+        if (filtrados.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:35px; color:#64748b;">🔍 No se encontraron registros que coincidan con la búsqueda.</td></tr>`;
+            return;
+        }
+
+        let html = '';
+        filtrados.forEach(item => {
+            const estadoClase = getEstadoClass(item.estado);
+            html += `
+                <tr class="clickable" onclick="editarRegistro('${item.tipo}', ${item.id})">
+                    <td><span class="tag ${getTagTipo(item.tipo)}">${getTipoIcon(item.tipo)} ${item.tipoLabel}</span></td>
+                    <td><strong style="color:#0f172a;">${item.personas}</strong></td>
+                    <td><span style="font-weight:600; color:#475569;">${item.displayFecha || item.fecha || '-'}</span></td>
+                    <td>${item.ruta || '-'}</td>
+                    <td>${item.detalle || '-'}</td>
+                    <td>
+                        <span class="badge-estado ${estadoClase}">
+                            <span class="estado-dot"></span>
+                            ${item.estado || 'Pendiente'}
+                        </span>
+                    </td>
+                    <td style="text-align:center;">
+                        <button class="btn btn-warning btn-sm" onclick="event.stopPropagation(); editarRegistro('${item.tipo}', ${item.id})" title="Editar">✏️</button>
+                        <button class="btn btn-danger btn-sm" onclick="event.stopPropagation(); eliminarRegistro('${item.tipo}', ${item.id})" title="Eliminar">🗑️</button>
+                    </td>
+                </tr>
+            `;
+        });
+        tbody.innerHTML = html;
+    }
+
+    // ============================================================
+    // 4. CRUD - Crear, Editar, Eliminar
+    // ============================================================
+    function abrirModalNuevo() {
+        document.getElementById('modalTitulo').innerHTML = '📝 Agregar Nuevo Registro';
+        document.getElementById('editId').value = '';
+        document.getElementById('editTipo').value = '';
+        document.getElementById('formTipo').value = 'vuelo';
+        document.getElementById('formPersonas').value = '';
+        document.getElementById('formFecha').value = '';
+        document.getElementById('formCiudad').value = '';
+        document.getElementById('formRuta').value = '';
+        document.getElementById('formDetalle').value = '';
+        document.getElementById('formEstado').value = 'Pendiente';
+        document.getElementById('modalForm').style.display = 'block';
+        cambiarTipoForm();
+    }
+
+    function editarRegistro(tipo, id) {
+        let item = null;
+        if (tipo === 'vuelo') item = db.vuelos.find(v => v.id === id);
+        else if (tipo === 'hospedaje') item = db.hospedajes.find(h => h.id === id);
+        else if (tipo === 'traslado') item = db.traslados.find(t => t.id === id);
+
+        if (!item) {
+            Swal.fire({
+                icon: 'error',
+                title: 'No encontrado',
+                text: 'El registro solicitado no existe.',
+                confirmButtonColor: '#ef4444'
+            });
+            return;
+        }
+
+        document.getElementById('modalTitulo').innerHTML = `✏️ Editando ${tipo.toUpperCase()} #${id}`;
+        document.getElementById('editId').value = id;
+        document.getElementById('editTipo').value = tipo;
+        document.getElementById('formTipo').value = tipo;
+        document.getElementById('formPersonas').value = getNombresPorIds(item.personaIds);
+        document.getElementById('formFecha').value = item.fecha || item.fechaIn || '';
+        document.getElementById('formCiudad').value = getCiudadFromItem(item, tipo);
+        document.getElementById('formRuta').value = item.ruta || `${item.ciudad || ''} (${item.fechaIn || ''} → ${item.fechaOut || ''})`;
+        document.getElementById('formDetalle').value = item.detalle || item.hotel || '';
+        document.getElementById('formEstado').value = item.estado || 'Pendiente';
+        document.getElementById('modalForm').style.display = 'block';
+        cambiarTipoForm();
+    }
+
+    function cerrarModal() {
+        document.getElementById('modalForm').style.display = 'none';
+    }
+
+    function cambiarTipoForm() {
+        const tipo = document.getElementById('formTipo').value;
+        const labelRuta = document.getElementById('formRuta');
+        const labelCiudad = document.getElementById('formCiudad');
+        if (tipo === 'vuelo') {
+            labelRuta.placeholder = 'Ej: El Vigía → Maracay';
+            labelCiudad.placeholder = 'Ej: Maracay';
+        } else if (tipo === 'hospedaje') {
+            labelRuta.placeholder = 'Ej: Hotel MOLINA (Check-in/out)';
+            labelCiudad.placeholder = 'Ej: Valencia';
+        } else {
+            labelRuta.placeholder = 'Ej: Caracas → Coro';
+            labelCiudad.placeholder = 'Ej: Coro';
+        }
+    }
+
+    function guardarRegistro(e) {
+        e.preventDefault();
+        const editId = document.getElementById('editId').value;
+        const tipo = document.getElementById('formTipo').value;
+        const personasStr = document.getElementById('formPersonas').value;
+        const fecha = document.getElementById('formFecha').value;
+        const ciudad = document.getElementById('formCiudad').value;
+        const ruta = document.getElementById('formRuta').value;
+        const detalle = document.getElementById('formDetalle').value;
+        const estado = document.getElementById('formEstado').value;
+
+        if (!personasStr || !fecha || !ruta) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Campos incompletos',
+                text: 'Por favor complete todos los campos obligatorios (*)',
+                confirmButtonColor: '#0284c7'
+            });
+            return;
+        }
+
+        const personaIds = getIdsDesdeNombres(personasStr);
+        if (personaIds.length === 0) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Persona requerida',
+                text: 'Debe especificar al menos una persona válida.',
+                confirmButtonColor: '#ef4444'
+            });
+            return;
+        }
+
+        let coleccion = [];
+        if (tipo === 'vuelo') coleccion = db.vuelos;
+        else if (tipo === 'hospedaje') coleccion = db.hospedajes;
+        else if (tipo === 'traslado') coleccion = db.traslados;
+
+        const esEdicion = !!editId;
+
+        if (editId) {
+            // EDITAR
+            const index = coleccion.findIndex(item => item.id === parseInt(editId));
+            if (index !== -1) {
+                const item = coleccion[index];
+                if (tipo === 'vuelo' || tipo === 'traslado') {
+                    item.personaIds = personaIds;
+                    item.fecha = fecha;
+                    item.ruta = ruta;
+                    item.detalle = detalle;
+                    item.estado = estado;
+                } else if (tipo === 'hospedaje') {
+                    item.personaIds = personaIds;
+                    item.fechaIn = fecha;
+                    item.fechaOut = fecha;
+                    item.ciudad = ciudad;
+                    item.hotel = detalle || 'N/E';
+                    item.estado = estado;
+                    item.ruta = `${ciudad} (${fecha})`;
+                }
+                coleccion[index] = item;
+            }
+        } else {
+            // CREAR NUEVO
+            const newId = generarId(coleccion);
+            const nuevoItem = {
+                id: newId,
+                personaIds: personaIds,
+                fecha: fecha,
+                ruta: ruta,
+                detalle: detalle,
+                estado: estado
+            };
+            if (tipo === 'hospedaje') {
+                nuevoItem.fechaIn = fecha;
+                nuevoItem.fechaOut = fecha;
+                nuevoItem.ciudad = ciudad;
+                nuevoItem.hotel = detalle || 'N/E';
+                nuevoItem.ruta = `${ciudad} (${fecha})`;
+            } else if (tipo === 'vuelo' || tipo === 'traslado') {
+                if (!ruta.includes('→') && ciudad) {
+                    nuevoItem.ruta = `${ciudad} → ${ciudad}`;
+                }
+            }
+            coleccion.push(nuevoItem);
+        }
+
+        // Actualizar la base de datos
+        if (tipo === 'vuelo') db.vuelos = coleccion;
+        else if (tipo === 'hospedaje') db.hospedajes = coleccion;
+        else if (tipo === 'traslado') db.traslados = coleccion;
+
+        guardarDB();
+        cerrarModal();
+        renderizarTabla();
+
+        Swal.fire({
+            icon: 'success',
+            title: esEdicion ? '¡Registro actualizado!' : '¡Registro guardado!',
+            text: esEdicion ? `El ${tipo} se ha actualizado correctamente.` : `El nuevo ${tipo} ha sido agregado exitosamente.`,
+            timer: 2000,
+            showConfirmButton: false,
+            timerProgressBar: true
+        });
+    }
+
+    function eliminarRegistro(tipo, id) {
+        Swal.fire({
+            title: '¿Estás seguro?',
+            text: `Se eliminará el ${tipo} #${id}. Esta acción no se puede deshacer.`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#ef4444',
+            cancelButtonColor: '#64748b',
+            confirmButtonText: 'Sí, eliminar',
+            cancelButtonText: 'Cancelar',
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                let coleccion = [];
+                if (tipo === 'vuelo') coleccion = db.vuelos;
+                else if (tipo === 'hospedaje') coleccion = db.hospedajes;
+                else if (tipo === 'traslado') coleccion = db.traslados;
+
+                const index = coleccion.findIndex(item => item.id === id);
+                if (index !== -1) {
+                    coleccion.splice(index, 1);
+                    if (tipo === 'vuelo') db.vuelos = coleccion;
+                    else if (tipo === 'hospedaje') db.hospedajes = coleccion;
+                    else if (tipo === 'traslado') db.traslados = coleccion;
+                    guardarDB();
+                    renderizarTabla();
+                    Swal.fire({
+                        icon: 'success',
+                        title: '¡Eliminado!',
+                        text: 'El registro ha sido eliminado.',
+                        timer: 1800,
+                        showConfirmButton: false,
+                        timerProgressBar: true
+                    });
+                }
+            }
+        });
+    }
+
+    // ============================================================
+    // 5. EXPORTAR PDF POR PERSONA CON LOGO NETUNO
+    // ============================================================
+    function exportarPDFTodasPersonas() {
+        const personas = db.personas;
+        if (personas.length === 0) {
+            Swal.fire({
+                icon: 'info',
+                title: 'Sin personas',
+                text: 'No hay personas registradas para generar el reporte en PDF.',
+                confirmButtonColor: '#0284c7'
+            });
+            return;
+        }
+
+        let html = `
+            <div class="pdf-header-banner">
+                <img src="netuno.jfif" alt="Netuno Logo">
+                <div class="pdf-header-title">
+                    <h2>NETUNO LOGÍSTICA</h2>
+                    <p>Reporte Consolidado por Persona | ${new Date().toLocaleDateString()}</p>
+                </div>
+            </div>
+        `;
+
+        personas.forEach(persona => {
+            html += generarHTMLPersona(persona);
+        });
+
+        document.getElementById('pdfRenderArea').innerHTML = html;
+        document.getElementById('pdfPreview').style.display = 'block';
+    }
+
+    function generarHTMLPersona(persona) {
+        const nombre = persona.nombre;
+        const id = persona.id;
+        
+        const vuelos = db.vuelos.filter(v => v.personaIds.includes(id));
+        const hospedajes = db.hospedajes.filter(h => h.personaIds.includes(id));
+        const traslados = db.traslados.filter(t => t.personaIds.includes(id));
+
+        let html = `<div class="pdf-persona">
+            <h2>👤 ${nombre}</h2>`;
+
+        if (vuelos.length > 0) {
+            html += `<div class="pdf-section">
+                <h3>✈️ Vuelos (${vuelos.length})</h3>
+                <table class="pdf-table">
+                    <thead><tr><th>Fecha</th><th>Ruta</th><th>Detalle</th><th>Estado</th></tr></thead>
+                    <tbody>`;
+            vuelos.forEach(v => {
+                html += `<tr><td>${v.fecha || ''}</td><td>${v.ruta || ''}</td><td>${v.detalle || ''}</td><td>${v.estado || ''}</td></tr>`;
+            });
+            html += `</tbody></table></div>`;
+        }
+
+        if (hospedajes.length > 0) {
+            html += `<div class="pdf-section">
+                <h3>🏨 Hospedajes (${hospedajes.length})</h3>
+                <table class="pdf-table">
+                    <thead><tr><th>Ciudad</th><th>Check-in</th><th>Check-out</th><th>Hotel</th><th>Estado</th></tr></thead>
+                    <tbody>`;
+            hospedajes.forEach(h => {
+                html += `<tr><td>${h.ciudad || ''}</td><td>${h.fechaIn || ''}</td><td>${h.fechaOut || ''}</td><td>${h.hotel || ''}</td><td>${h.estado || ''}</td></tr>`;
+            });
+            html += `</tbody></table></div>`;
+        }
+
+        if (traslados.length > 0) {
+            html += `<div class="pdf-section">
+                <h3>🚐 Traslados (${traslados.length})</h3>
+                <table class="pdf-table">
+                    <thead><tr><th>Fecha</th><th>Ruta</th><th>Detalle</th><th>Estado</th></tr></thead>
+                    <tbody>`;
+            traslados.forEach(t => {
+                html += `<tr><td>${t.fecha || ''}</td><td>${t.ruta || ''}</td><td>${t.detalle || ''}</td><td>${t.estado || ''}</td></tr>`;
+            });
+            html += `</tbody></table></div>`;
+        }
+
+        if (vuelos.length === 0 && hospedajes.length === 0 && traslados.length === 0) {
+            html += `<p style="color:#94a3b8; font-size:0.875rem;">No hay registros asociados a esta persona.</p>`;
+        }
+
+        html += `</div>`;
+        return html;
+    }
+
+    function cerrarPDF() {
+        document.getElementById('pdfPreview').style.display = 'none';
+    }
+
+    function generarPDF() {
+        Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'info',
+            title: 'Generando PDF para descarga...',
+            showConfirmButton: false,
+            timer: 2000
+        });
+
+        const element = document.getElementById('pdfRenderArea');
+        const opt = {
+            margin:       10,
+            filename:     `Reporte_Logistico_Netuno_${new Date().toISOString().slice(0,10)}.pdf`,
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2, useCORS: true },
+            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+        html2pdf().set(opt).from(element).save();
+    }
+
+    // ============================================================
+    // 6. EXPORTAR CSV
+    // ============================================================
+    function exportarCSV() {
+        let csv = "Tipo,Persona(s),Fecha,Ruta,Detalle,Estado,Ciudad\n";
+        
+        db.vuelos.forEach(v => {
+            const nombres = getNombresPorIds(v.personaIds);
+            const ciudad = getCiudadFromItem(v, 'vuelo');
+            csv += `Vuelo,"${nombres}",${v.fecha},"${v.ruta}","${v.detalle || ''}",${v.estado},"${ciudad}"\n`;
+        });
+        
+        db.hospedajes.forEach(h => {
+            const nombres = getNombresPorIds(h.personaIds);
+            csv += `Hospedaje,"${nombres}",${h.fechaIn},"${h.ciudad} (${h.fechaIn}→${h.fechaOut})","Hotel: ${h.hotel || ''}",${h.estado},"${h.ciudad || ''}"\n`;
+        });
+        
+        db.traslados.forEach(t => {
+            const nombres = getNombresPorIds(t.personaIds);
+            const ciudad = getCiudadFromItem(t, 'traslado');
+            csv += `Traslado,"${nombres}",${t.fecha},"${t.ruta}","${t.detalle || ''}",${t.estado},"${ciudad}"\n`;
+        });
+
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `Logistica_Netuno_${new Date().toISOString().slice(0,10)}.csv`;
+        link.click();
+
+        Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'success',
+            title: 'Archivo CSV exportado exitosamente',
+            showConfirmButton: false,
+            timer: 2000
+        });
+    }
+
+    // ============================================================
+    // 7. INICIALIZACIÓN Y EVENTOS
+    // ============================================================
+    renderizarTabla();
+
+    window.onclick = function(event) {
+        const modal = document.getElementById('modalForm');
+        if (event.target === modal) cerrarModal();
+        const pdfModal = document.getElementById('pdfPreview');
+        if (event.target === pdfModal) cerrarPDF();
+    }
+</script>
+</body>
+</html>
